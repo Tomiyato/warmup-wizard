@@ -93,14 +93,29 @@ function drawStreak() {
 /* ---------- ghost race ---------- */
 const every = (step, dur) => Array.from({ length: Math.floor(dur / step) }, (_, i) => +((i + 1) * step).toFixed(2));
 const COACH = { label: 'COACH BOT', flick: every(.75, 20), track: Array.from({ length: 61 }, (_, i) => +(i * .25 * .55).toFixed(2)), react: [310, 310, 310, 310, 310], switch: every(.8, 20) };
-/* your own best run, else the best run on this machine, else a fixed pace bot */
-function pickGhost(name) {
+/* Opponents: 'me' = your best run, 'top' = best run on this machine, 'bot' = fixed pace.
+   lastRun lets guests, who have no saved identity, replay against themselves. */
+let foe = null, lastRun = null;
+const cleanName = () => $('#name').value.replace(/[^\p{L}\p{N} _-]/gu, '').trim().toUpperCase().slice(0, 12) || GUEST;
+function foes(name) {
   const runs = store.get('ww_sessions', []).filter(s => s.v === VERSION && s.ghost);
   const best = a => a.reduce((m, s) => !m || s.score > m.score ? s : m, null);
-  const own = name === GUEST ? null : best(runs.filter(s => s.name === name));
-  if (own) return { label: 'YOUR BEST', ...own.ghost };
-  const top = best(runs);
-  return top ? { label: top.name, ...top.ghost } : COACH;
+  const me = name === GUEST ? lastRun : best(runs.filter(s => s.name === name)), top = best(runs);
+  return {
+    me: me && { label: 'YOUR BEST', score: me.score, ...me.ghost },
+    top: top && { label: top.name === name && name !== GUEST ? 'YOUR BEST' : `TOP: ${top.name}`, score: top.score, ...top.ghost },
+    bot: COACH
+  };
+}
+/* the chosen opponent if there is one, otherwise the most personal available */
+function pickGhost(name, want) { const f = foes(name); return f[want] || f.me || f.top || f.bot; }
+function renderFoes() {
+  const f = foes(cleanName()), on = f[foe] ? foe : f.me ? 'me' : f.top ? 'top' : 'bot';
+  document.querySelectorAll('#foes button').forEach(b => {
+    const k = b.dataset.foe, g = f[k];
+    b.disabled = !g; b.setAttribute('aria-pressed', k === on);
+    b.querySelector('small').textContent = !g ? 'no run yet' : k === 'bot' ? 'steady pace' : k === 'top' ? `${g.label.replace('TOP: ', '')} · ${g.score}` : `score ${g.score}`;
+  });
 }
 function toGhost(res) {
   const t = a => a.map(h => +h.t.toFixed(2));
@@ -268,9 +283,9 @@ function mkSwitch() {
 
 /* ---------- session ---------- */
 let session = null;
-function startSession() {
-  const name = $('#name').value.replace(/[^\p{L}\p{N} _-]/gu, '').trim().toUpperCase().slice(0, 12) || GUEST;
-  session = { name, res: {}, date: new Date().toISOString(), ghost: pickGhost(name), race: [] };
+function startSession(name = cleanName(), want = foe) {
+  clearTimeout(idle); idle = null;   // a replay must not be cut off by the results-screen timer
+  session = { name, res: {}, date: new Date().toISOString(), ghost: pickGhost(name, want), race: [] };
   streak.n = streak.best = 0; fx.length = 0;
   hideAll();
   const seq = [mkFlick, mkTrack, mkReact, mkSwitch];
@@ -324,6 +339,7 @@ function finishSession() {
   // every finished run is stored; the button only publishes it to the leaderboard
   all.push({ v: VERSION, name: session.name, date: session.date, score: session.score, axes: session.axes, res: summarize(session.res), ghost: toGhost(session.res) });
   store.set('ww_sessions', all.slice(-500));
+  if (!lastRun || lastRun.name !== session.name || session.score > lastRun.score) lastRun = { name: session.name, score: session.score, ghost: toGhost(session.res) };
   showResults();
   armIdle();
 }
@@ -455,11 +471,15 @@ function toMenu() {
   clearTimeout(idle); idle = null;
   if (document.pointerLockElement) document.exitPointerLock();
   sensRun = null; sensPending = false; cur = null; mouse.gain = 1; mouse.locked = false; session = null;
-  $('#name').value = '';
-  hideAll(); $('#menu').classList.remove('hidden'); renderBoard($('#board'));
+  $('#name').value = ''; foe = lastRun = null;
+  hideAll(); $('#menu').classList.remove('hidden'); renderBoard($('#board')); renderFoes();
 }
 
-$('#btnStart').onclick = startSession;
+$('#btnStart').onclick = () => startSession();
+$('#btnRetry').onclick = () => startSession(session.name, 'me');
+$('#btnRetryBot').onclick = () => startSession(session.name, 'bot');
+document.querySelectorAll('#foes button').forEach(b => { b.onclick = () => { foe = b.dataset.foe; renderFoes(); }; });
+$('#name').addEventListener('input', renderFoes);
 $('#btnSens').onclick = startSens;
 $('#btnSave').onclick = saveScore;
 $('#btnAgain').onclick = toMenu;
@@ -468,5 +488,5 @@ $('#btnCsv').onclick = exportCsv;
 $('#btnClear').onclick = () => { if (confirm('Clear the leaderboard? Session history is kept.')) { store.set('ww_board', []); bc && bc.postMessage('update'); renderBoard($('#board')); } };
 $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') startSession(); });
 window.addEventListener('storage', () => renderBoard($('#board')));
-renderBoard($('#board'));
+renderBoard($('#board')); renderFoes();
 requestAnimationFrame(loop);

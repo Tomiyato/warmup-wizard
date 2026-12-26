@@ -8,7 +8,7 @@ A 90-second pre-match warm-up for esports players, built as a Cloud9 x JetBrains
 
 ## Features
 - **Reflex Relay:** four micro-rounds, about 70 seconds in total.
-- **Ghost race:** live race bars against your own best run, or the best run on this machine if you are new, or a fixed-pace Coach Bot on a fresh install.
+- **Ghost race:** live race bars. Pick your opponent: your own best run, the top run on this machine, or a fixed-pace Coach Bot. One click to go again.
 - **Rising tempo and streaks:** Flick and Track speed up during the round. Streaks are feedback only and do not change the score.
 - **Telemetry profile:** radar chart over 6 skills (flick speed, precision, tracking, reaction, target switching, stamina).
 - **Digital twin:** compares you with your own rolling average (last 5 finished sessions under the same name; the default name PLAYER is shared, so it has no twin) and flags "below your usual form".

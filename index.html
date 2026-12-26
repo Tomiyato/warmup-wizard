@@ -18,10 +18,17 @@
 
     <section id="menu" class="panel">
       <h2>Warm up. Get your profile.</h2>
-      <p class="lead">Four quick rounds: <b>Flick</b>, <b>Track</b>, <b>React</b>, <b>Switch</b>. Race the ghost of the best run on this machine, or your own.</p>
+      <p class="lead">Four quick rounds: <b>Flick</b>, <b>Track</b>, <b>React</b>, <b>Switch</b>. Race a ghost through all of them.</p>
       <label class="field">Player name
         <input id="name" maxlength="12" placeholder="PLAYER" autocomplete="off">
       </label>
+      <div class="field">Race against
+        <div id="foes" class="foes">
+          <button type="button" data-foe="me">My best<small></small></button>
+          <button type="button" data-foe="top">Top run here<small></small></button>
+          <button type="button" data-foe="bot">Coach Bot<small></small></button>
+        </div>
+      </div>
       <div class="row">
         <button id="btnStart" class="primary">Start warm-up</button>
         <button id="btnSens">Sens Finder (2 min)</button>
@@ -40,7 +47,9 @@
       </div>
       <p id="advice" class="advice"></p>
       <div class="row">
-        <button id="btnSave" class="primary">Save to leaderboard</button>
+        <button id="btnRetry" class="primary">Again vs my best</button>
+        <button id="btnRetryBot">Again vs Coach Bot</button>
+        <button id="btnSave">Save to leaderboard</button>
         <button id="btnAgain">New player</button>
       </div>
     </section>

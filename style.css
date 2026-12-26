@@ -49,3 +49,8 @@ body.board-page{display:flex;flex-direction:column;align-items:center}
 /* result screens replace the canvas instead of covering it, so nothing is cut off in small windows */
 #results,#sensres{position:static;overflow:visible}
 .stage:has(#results:not(.hidden)) #game,.stage:has(#sensres:not(.hidden)) #game{display:none}
+.foes{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.foes button{min-width:130px;padding:8px 14px;text-align:left}
+.foes small{display:block;color:var(--mut);font-size:12px}
+.foes button[aria-pressed=true]{border-color:var(--acc);background:#1b3a6b}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
