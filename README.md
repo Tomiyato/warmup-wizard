@@ -2,6 +2,8 @@
 
 A 90-second pre-match warm-up for esports players, built as a Cloud9 x JetBrains booth mini game (Category 3).
 
+**[Play in your browser](https://tomiyato.github.io/warmup-wizard/)** (desktop with a mouse, Chrome or Edge)
+
 **Play loop:** name → 4 rounds (Flick, Track, React, Switch) → skill profile → leaderboard → reset for next player.
 
 ## Features
