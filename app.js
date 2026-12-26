@@ -143,7 +143,10 @@ function drawFx(dt) {
     const f = fx[i]; f.t += dt;
     if (f.t > .35) { fx.splice(i, 1); continue; }
     const k = f.t / .35; ctx.globalAlpha = 1 - k; ctx.lineWidth = 3;
-    if (f.ok) { ctx.strokeStyle = '#3ddc97'; ctx.beginPath(); ctx.arc(f.x, f.y, 18 + k * 34, 0, 7); ctx.stroke(); }
+    if (f.ok) {
+      ctx.beginPath(); ctx.arc(f.x, f.y, 18 + k * 34, 0, 7);
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(7,17,34,.45)'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#3ddc97'; ctx.stroke();
+    }
     else { ctx.strokeStyle = '#ff5d73'; ctx.beginPath(); ctx.moveTo(f.x - 9, f.y - 9); ctx.lineTo(f.x + 9, f.y + 9); ctx.moveTo(f.x + 9, f.y - 9); ctx.lineTo(f.x - 9, f.y + 9); ctx.stroke(); }
     ctx.globalAlpha = 1;
   }
@@ -159,7 +162,8 @@ function drawStreak() {
   if (!cur || !cur.streaky || streak.n < 3) return;
   ctx.textAlign = 'center'; ctx.fillStyle = streak.n >= 10 ? '#ffb020' : '#3ddc97';
   ctx.font = `800 ${Math.min(34, 18 + streak.n)}px Segoe UI`;
-  ctx.fillText(`${streak.n} STREAK`, W / 2, H - 20); ctx.textAlign = 'left';
+  ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(7,17,34,.8)';
+  ctx.strokeText(`${streak.n} STREAK`, W / 2, H - 20); ctx.fillText(`${streak.n} STREAK`, W / 2, H - 20); ctx.textAlign = 'left';
 }
 
 /* ---------- ghost race ---------- */
@@ -206,7 +210,7 @@ function raceResult(g, key, res) {
 function drawRace() {
   if (!cur || !cur.you || !session) return;
   const g = session.ghost, you = cur.you(), them = ghostAt(g, cur.key, cur.t);
-  const full = Math.max(ghostAt(g, cur.key, cur.dur) * 1.15, you, 1), x = 330, w = 300;
+  const full = Math.max(ghostAt(g, cur.key, cur.dur) * 1.15, you, 1), x = 440, w = 260;
   const fmt = v => cur.key === 'track' ? v.toFixed(1) + 's' : String(v);
   const row = (y, label, v, color) => {
     ctx.fillStyle = 'rgba(138,160,196,.15)'; ctx.fillRect(x, y, w, 12);
@@ -218,7 +222,8 @@ function drawRace() {
 }
 function hud() {
   if (!cur || !cur.title) return;
-  ctx.fillStyle = '#8aa0c4'; ctx.font = '600 16px Segoe UI'; ctx.textAlign = 'left';
+  if (cur.key !== 'react') plate(0, 0, W, 52);
+  ctx.font = '600 16px Segoe UI'; ctx.textAlign = 'left';
   ctx.fillStyle = '#f4f4ed'; ctx.fillText(`${cur.title}  /  ${ALTITUDES[cur.key] || 'CONTROL CALIBRATION'}`, 20, 30);
   ctx.textAlign = 'right';
   if (cur.dur) ctx.fillText(Math.max(0, cur.dur - cur.t).toFixed(1) + 's', W - 20, 30);
@@ -230,6 +235,9 @@ function cursorDraw() {
   ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(mouse.x - 10, mouse.y); ctx.lineTo(mouse.x + 10, mouse.y);
   ctx.moveTo(mouse.x, mouse.y - 10); ctx.lineTo(mouse.x, mouse.y + 10); ctx.stroke();
+}
+function plate(x, y, w, h, r = 0) {
+  ctx.fillStyle = 'rgba(7,17,34,.74)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
 }
 function drawTarget(t, label, dim) {
   ctx.globalAlpha = dim ? .25 : 1;
@@ -258,6 +266,7 @@ function drawRise(t) {
 function intro(title, hint, ms, cb, note, key) {
   const o = { t: 0, key: key || 'flick', draw() {
     if (note) drawRise(o.t);
+    plate(W / 2 - 250, H / 2 - 145, 500, 215, 18);
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffe3a9'; ctx.font = '700 15px Segoe UI';
     ctx.fillText(ALTITUDES[o.key] || 'SENSITIVITY LAB', W / 2, H / 2 - 112);
     ctx.textAlign = 'left';
@@ -385,7 +394,7 @@ function startSession(name = cleanName(), want = foe) {
     }, note, r.key);
   };
   let c = 3;
-  const cd = { key: 'flick', t: 0, draw() { center(String(c), `${name} vs ${session.ghost.label}`); }, update(dt) { cd.t += dt; if (cd.t >= 1) { cd.t = 0; if (--c === 0) next(); } } };
+  const cd = { key: 'flick', t: 0, draw() { plate(W / 2 - 250, H / 2 - 70, 500, 140, 18); center(String(c), `${name} vs ${session.ghost.label}`); }, update(dt) { cd.t += dt; if (cd.t >= 1) { cd.t = 0; if (--c === 0) next(); } } };
   cur = cd;
 }
 function computeAxes(res) {

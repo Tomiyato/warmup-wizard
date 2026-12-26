@@ -58,6 +58,7 @@ body.board-page{display:flex;flex-direction:column;align-items:center}
 /* Result screens replace the canvas and retain its height to stay inside the booth display. */
 #results,#sensres{position:static;overflow:visible}
 #results{min-height:560px;padding:18px 28px;display:flex;flex-direction:column;justify-content:center}
+#sensres{min-height:560px}
 #results .eyebrow{margin-bottom:8px}
 .stage:has(#results:not(.hidden)) #game,.stage:has(#sensres:not(.hidden)) #game{display:none}
 .stage:has(#results:not(.hidden)),.stage:has(#sensres:not(.hidden)){min-height:560px}
