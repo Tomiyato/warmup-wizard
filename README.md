@@ -1,13 +1,13 @@
 # Warm-Up Wizard
 
-A 90-second pre-match warm-up for esports players, built as a Cloud9 x JetBrains booth mini game (Category 3).
+An 80-second pre-match warm-up for esports players, built as a Cloud9 x JetBrains booth mini game (Category 3).
 
 **[Play in your browser](https://tomiyato.github.io/warmup-wizard/)** (desktop with a mouse, Chrome or Edge)
 
 **Play loop:** name → 4 rounds (Flick, Track, React, Switch) → skill profile → leaderboard → reset for next player.
 
 ## Features
-- **Reflex Relay:** four micro-rounds, about 70 seconds in total.
+- **Reflex Relay:** four micro-rounds, each one a higher layer of the sky.
 - **Ghost race:** live race bars. Pick your opponent: your own best run, the top run on this machine, or a fixed-pace Coach Bot. One click to go again.
 - **Rising tempo and streaks:** Flick and Track speed up during the round. Streaks are feedback only and do not change the score.
 - **Telemetry profile:** radar chart over 6 skills (flick speed, precision, tracking, reaction, target switching, stamina).
@@ -26,6 +26,11 @@ Open `http://localhost:8080`. For the booth board, open `board.html` in a second
 
 ## Tech
 Vanilla JavaScript + Canvas, no dependencies, no build step. All art is drawn in code (no third-party or Riot assets).
+
+## Built with JetBrains tools
+- **WebStorm** is the project IDE (`.idea` is included).
+- **Junie in JetBrains Air** made the sky redesign: backgrounds, targets, transitions, menu, results and booth board. The brief is in `.junie/tasks/01-sky-restyle.md`, the result is commit `8ebf714`.
+- The first prototype and the reviews were done with Claude Code.
 
 ## License
 MIT
