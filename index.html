@@ -8,8 +8,8 @@
 </head>
 <body>
 <header class="top">
-  <h1>Warm-Up Wizard</h1>
-  <span class="tag">90-second pre-match warm-up · skill profile · sensitivity finder</span>
+  <div class="brand"><span class="brand-glyph" aria-hidden="true">✦</span><h1>Warm-Up Wizard</h1></div>
+  <span class="tag">FOUR ALTITUDE LAYERS <i></i> ONE SKILL PROFILE</span>
 </header>
 
 <main class="layout">
@@ -17,8 +17,9 @@
     <canvas id="game" width="960" height="560"></canvas>
 
     <section id="menu" class="panel">
-      <h2>Warm up. Get your profile.</h2>
-      <p class="lead">Four quick rounds: <b>Flick</b>, <b>Track</b>, <b>React</b>, <b>Switch</b>. Race a ghost through all of them.</p>
+      <div class="eyebrow">FLIGHT DECK <span>·</span> ALTITUDE 01 / 04</div>
+      <h2>Warm up.<br>Climb into form.</h2>
+      <p class="lead">Rise through four sky layers: <b>Flick</b>, <b>Track</b>, <b>React</b>, <b>Switch</b>. Race a ghost all the way up.</p>
       <label class="field">Player name
         <input id="name" maxlength="12" placeholder="PLAYER" autocomplete="off">
       </label>
@@ -37,6 +38,7 @@
     </section>
 
     <section id="results" class="panel hidden">
+      <div class="eyebrow">FLIGHT LOG <span>·</span> CLIMB COMPLETE</div>
       <div class="res-head">
         <div><div class="small">SESSION SCORE</div><div id="score" class="big">0</div></div>
         <div class="notes"><div id="formNote" class="note"></div><div id="raceNote" class="note"></div></div>
@@ -55,6 +57,7 @@
     </section>
 
     <section id="sensres" class="panel hidden">
+      <div class="eyebrow">FLIGHT DECK <span>·</span> CONTROL CALIBRATION</div>
       <h2>Your sensitivity curve</h2>
       <div id="sensbars" class="bars"></div>
       <p id="sensadvice" class="advice"></p>
