@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warm-Up Wizard · Booth Board</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="board-page">
+<header class="top"><h1>Warm-Up Wizard · Top 10</h1><span class="tag">Beat the best score</span></header>
+<ol id="board" class="board bigboard"></ol>
+<script>
+// Live board for a second monitor. Open in the SAME browser as the game:
+// scores arrive through localStorage + BroadcastChannel, no internet needed.
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function render() {
+  let b = []; try { b = JSON.parse(localStorage.getItem('ww_board')) || []; } catch (e) {}
+  b = b.slice(0, 10);
+  document.getElementById('board').innerHTML = b.length
+    ? b.map(e => `<li><span>${esc(e.name)}</span><b>${e.score}</b></li>`).join('')
+    : '<li><span>No scores yet. Be the first!</span><b>-</b></li>';
+}
+render();
+setInterval(render, 2000);
+window.addEventListener('storage', render);
+if ('BroadcastChannel' in window) new BroadcastChannel('ww').onmessage = render;
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warm-Up Wizard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Warm-Up Wizard</h1>
+  <span class="tag">90-second pre-match warm-up · skill profile · sensitivity finder</span>
+</header>
+
+<main class="layout">
+  <div class="stage" id="stage">
+    <canvas id="game" width="960" height="560"></canvas>
+
+    <section id="menu" class="panel">
+      <h2>Warm up. Get your profile.</h2>
+      <p class="lead">Four quick rounds: <b>Flick</b>, <b>Track</b>, <b>React</b>, <b>Switch</b>. Race the ghost of the best run on this machine, or your own.</p>
+      <label class="field">Player name
+        <input id="name" maxlength="12" placeholder="PLAYER" autocomplete="off">
+      </label>
+      <div class="row">
+        <button id="btnStart" class="primary">Start warm-up</button>
+        <button id="btnSens">Sens Finder (2 min)</button>
+      </div>
+      <p class="small">Sens Finder locks your cursor to the game and tests 5 sensitivity multipliers. Press Esc to leave anytime.</p>
+    </section>
+
+    <section id="results" class="panel hidden">
+      <div class="res-head">
+        <div><div class="small">SESSION SCORE</div><div id="score" class="big">0</div></div>
+        <div class="notes"><div id="formNote" class="note"></div><div id="raceNote" class="note"></div></div>
+      </div>
+      <div class="res-body">
+        <canvas id="radar" width="340" height="300"></canvas>
+        <ul id="axes" class="axes"></ul>
+      </div>
+      <p id="advice" class="advice"></p>
+      <div class="row">
+        <button id="btnSave" class="primary">Save to leaderboard</button>
+        <button id="btnAgain">New player</button>
+      </div>
+    </section>
+
+    <section id="sensres" class="panel hidden">
+      <h2>Your sensitivity curve</h2>
+      <div id="sensbars" class="bars"></div>
+      <p id="sensadvice" class="advice"></p>
+      <p class="small">Multipliers are relative to your current mouse setting in this browser. They do not read your in-game settings: apply the change in your game, then re-test.</p>
+      <div class="row"><button id="btnSensBack" class="primary">Back</button></div>
+    </section>
+  </div>
+
+  <aside class="side">
+    <h3>Top 10</h3>
+    <ol id="board" class="board"></ol>
+    <div class="row col">
+      <button id="btnCsv">Export sessions (CSV)</button>
+      <a class="link" href="board.html" target="_blank">Open booth board (2nd monitor)</a>
+      <button id="btnClear" class="ghost">Clear leaderboard</button>
+    </div>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

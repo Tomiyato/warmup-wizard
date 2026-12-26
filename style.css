@@ -1,0 +1,51 @@
+:root{--bg:#0a1424;--bg2:#101f38;--line:#1f3358;--txt:#e8f1ff;--mut:#8aa0c4;--acc:#2fb8ff;--acc2:#ffb020;--ok:#3ddc97;--bad:#ff5d73}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 30% -10%,#17305c,var(--bg));color:var(--txt);font:15px/1.45 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+.top{display:flex;align-items:baseline;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:22px;letter-spacing:.5px}
+.tag{color:var(--mut);font-size:13px}
+.layout{display:flex;gap:20px;padding:20px 24px;align-items:flex-start;flex-wrap:wrap}
+.stage{position:relative;width:960px;max-width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2)}
+#game{display:block;width:100%;height:auto;cursor:crosshair}
+.panel{position:absolute;inset:0;padding:18px 32px;background:rgba(10,20,36,.94);overflow:auto}
+.panel h2{margin:0 0 6px;font-size:28px}
+.lead{color:var(--mut);margin:0 0 18px;font-size:16px}
+.small{color:var(--mut);font-size:12px}
+.hidden{display:none!important}
+.field{display:block;color:var(--mut);font-size:13px;margin-bottom:14px}
+.field input{display:block;margin-top:6px;width:240px;padding:10px 12px;font-size:18px;text-transform:uppercase;background:#0b1830;color:var(--txt);border:1px solid var(--line);border-radius:8px}
+.row{display:flex;gap:12px;margin:14px 0;flex-wrap:wrap}
+.row.col{flex-direction:column;align-items:flex-start}
+button{background:#14284b;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:11px 18px;font-size:15px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:700}
+button.ghost{background:transparent;color:var(--mut)}
+.link{color:var(--acc);font-size:13px}
+.big{font-size:64px;font-weight:800;line-height:1;color:var(--acc)}
+.res-head{display:flex;gap:24px;align-items:flex-end;margin-bottom:8px}
+.note{padding:6px 12px;border-radius:8px;background:#14284b;font-size:13px;color:var(--mut)}
+.notes{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.note.up{color:var(--ok)}.note.down{color:var(--bad)}
+.res-body{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.axes{list-style:none;margin:0;padding:0;min-width:280px;flex:1}
+.axes li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+.axes .d{font-size:12px;margin-left:8px}
+.d.up{color:var(--ok)}.d.down{color:var(--bad)}
+.advice{margin:10px 0;padding:10px 14px;border-left:3px solid var(--acc2);background:#14284b;border-radius:0 8px 8px 0}
+.side{width:260px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.side h3{margin:0 0 8px}
+.board{margin:0 0 10px;padding-left:22px}
+.board li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line)}
+.board li b{color:var(--acc)}
+.bars{margin:14px 0}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bar span{width:70px;color:var(--mut)}
+.bar i{display:block;height:20px;background:var(--acc);border-radius:4px;min-width:6px}
+.bar.best i{background:var(--ok)}
+.bar em{font-style:normal;font-size:12px;color:var(--mut)}
+body.board-page{display:flex;flex-direction:column;align-items:center}
+.bigboard{width:min(900px,92vw);margin:30px 0;font-size:34px}
+.bigboard li{padding:10px 0;font-size:34px}
+/* result screens replace the canvas instead of covering it, so nothing is cut off in small windows */
+#results,#sensres{position:static;overflow:visible}
+.stage:has(#results:not(.hidden)) #game,.stage:has(#sensres:not(.hidden)) #game{display:none}

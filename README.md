@@ -1,0 +1,29 @@
+# Warm-Up Wizard
+
+A 90-second pre-match warm-up for esports players, built as a Cloud9 x JetBrains booth mini game (Category 3).
+
+**Play loop:** name → 4 rounds (Flick, Track, React, Switch) → skill profile → leaderboard → reset for next player.
+
+## Features
+- **Reflex Relay:** four micro-rounds, about 70 seconds in total.
+- **Ghost race:** live race bars against your own best run, or the best run on this machine if you are new, or a fixed-pace Coach Bot on a fresh install.
+- **Rising tempo and streaks:** Flick and Track speed up during the round. Streaks are feedback only and do not change the score.
+- **Telemetry profile:** radar chart over 6 skills (flick speed, precision, tracking, reaction, target switching, stamina).
+- **Digital twin:** compares you with your own rolling average (last 5 finished sessions under the same name; the default name PLAYER is shared, so it has no twin) and flags "below your usual form".
+- **Sens Finder:** pointer-locked test of 5 sensitivity multipliers (2 passes each, randomized order) with a recommendation. It is relative to your current mouse setting and does not read in-game settings.
+- **Booth-ready:** fully offline, no install, localStorage leaderboard, `board.html` for a second monitor, auto-reset after 45 s idle, Esc to abort, CSV export of every finished session. Every finished run is stored automatically; the button only publishes it to the leaderboard.
+
+## Run
+Open `index.html` in Chrome or Edge, or serve the folder:
+
+```
+python -m http.server 8080
+```
+
+Open `http://localhost:8080`. For the booth board, open `board.html` in a second window of the **same browser**.
+
+## Tech
+Vanilla JavaScript + Canvas, no dependencies, no build step. All art is drawn in code (no third-party or Riot assets).
+
+## License
+MIT
