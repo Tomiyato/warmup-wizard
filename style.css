@@ -66,6 +66,7 @@ body.board-page{display:flex;flex-direction:column;align-items:center}
 #stage:fullscreen{display:grid;place-items:center;border:0;border-radius:0;background:var(--panel)}
 #stage:fullscreen #game{width:min(100vw,calc(100vh * 12 / 7));height:auto}
 #stage:fullscreen .panel{inset:auto;width:960px;max-width:100vw;min-height:560px;border-radius:18px}
+@media (min-width:1400px) and (min-height:800px){#stage:fullscreen .panel{zoom:1.3}}
 @media (min-width:1700px) and (min-height:950px){#stage:fullscreen .panel{zoom:1.6}}
 body.board-page>.board-filter{margin-top:20px}
 /* Result screens replace the canvas and retain its height to stay inside the booth display. */

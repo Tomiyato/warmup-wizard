@@ -44,14 +44,14 @@ function bakeSky(theme) {
     bg.beginPath(); bg.moveTo(740, 92); bg.lineTo(710, 162); bg.lineTo(733, 158); bg.lineTo(688, 250); bg.stroke();
   }
   const clouds = theme.clouds.map(layer => {
-    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    const canvas = document.createElement('canvas'); canvas.width = 2 * W; canvas.height = H;
     const g = canvas.getContext('2d');
     g.fillStyle = layer.color; g.globalAlpha = layer.alpha;
-    const spacing = 260 * layer.scale;
-    for (let i = 0, x = 0; x < W; i++, x += spacing) {
+    const spacing = W / Math.round(W / (260 * layer.scale));   // whole number of clouds per repeat
+    for (let i = 0, x = 0; x < W - 1; i++, x += spacing) {
       const wave = Math.sin(i * 12.7 + layer.seed), y = layer.y + wave * 24 * layer.scale;
       const width = 180 * layer.scale * (1 + Math.cos(i * 4.1 + layer.seed) * .16);
-      for (const shift of [-W, 0, W]) {
+      for (const shift of [-W, 0, W, 2 * W]) {
         const cx = x + shift;
         g.beginPath();
         g.ellipse(cx, y + 24 * layer.scale, width * .72, 49 * layer.scale, 0, 0, Math.PI * 2);
@@ -74,8 +74,7 @@ function drawSky(key, now) {
   ctx.drawImage(art.base, 0, 0);
   art.clouds.forEach(layer => {
     const offset = stillMotion() ? 0 : (now / 1000 * layer.speed) % W;
-    ctx.drawImage(layer.canvas, -offset, 0);
-    ctx.drawImage(layer.canvas, W - offset, 0);
+    ctx.drawImage(layer.canvas, -offset, 0);   // two repeats in one image, so there is no seam to blend
   });
 }
 const store = {
