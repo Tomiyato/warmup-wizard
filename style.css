@@ -10,6 +10,8 @@ body{margin:0;background:radial-gradient(ellipse at 70% -12%,#6e7797 0,transpare
 .layout{display:flex;gap:18px;padding:16px 24px;align-items:flex-start;flex-wrap:wrap;max-width:1360px;margin:0 auto}
 .stage{position:relative;width:960px;max-width:100%;min-height:560px;border:1px solid rgba(174,217,236,.36);border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:0 24px 70px rgba(0,0,0,.26)}
 #game{display:block;width:100%;height:auto;cursor:crosshair}
+.game-tools{position:absolute;z-index:3;top:10px;right:10px;display:flex;gap:6px}
+.game-tools .tool{padding:6px 9px;background:rgba(7,17,34,.86);font-size:12px}
 .panel{position:absolute;inset:0;padding:30px 38px;background:rgba(7,17,34,.91);backdrop-filter:blur(7px);overflow:auto}
 .panel h2{margin:0 0 8px;font-size:34px;line-height:1.08;letter-spacing:-.7px}
 .eyebrow{margin-bottom:14px;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:2px}
@@ -43,6 +45,9 @@ button.ghost{background:transparent;color:var(--muted)}
 .side{width:260px;background:linear-gradient(155deg,rgba(30,58,87,.94),rgba(12,30,51,.94));border:1px solid rgba(174,217,236,.24);border-radius:16px;padding:14px 16px;box-shadow:0 18px 48px rgba(0,0,0,.16)}
 .side h3{margin:0 0 8px;color:var(--gold);font-size:15px;letter-spacing:.5px}
 .board{margin:0 0 10px;padding-left:22px}
+.board-filter{display:flex;gap:6px;margin:0 0 8px}
+.board-filter button{padding:5px 10px;font-size:12px}
+.board-filter button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .board li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed rgba(169,189,208,.2);color:#d7e3eb}
 .board li b{color:var(--gold)}
 .bars{margin:14px 0}
@@ -55,6 +60,9 @@ body.board-page{display:flex;flex-direction:column;align-items:center}
 .board-page .top{width:100%;justify-content:center}
 .bigboard{width:min(900px,92vw);margin:34px 0;font-size:30px;padding:24px 34px;border:1px solid rgba(174,217,236,.3);border-radius:18px;background:linear-gradient(155deg,rgba(30,58,87,.92),rgba(12,30,51,.92));box-shadow:0 24px 70px rgba(0,0,0,.24)}
 .bigboard li{padding:10px 2px;font-size:30px}
+#stage:fullscreen{width:min(100vw,171.4286vh);height:min(100vh,58.3333vw);min-height:0;max-width:100vw;aspect-ratio:12/7;border:0;border-radius:0}
+#stage:fullscreen #game{width:100%;height:100%}
+body.board-page>.board-filter{margin-top:20px}
 /* Result screens replace the canvas and retain its height to stay inside the booth display. */
 #results,#sensres{position:static;overflow:visible}
 #results{min-height:560px;padding:18px 28px;display:flex;flex-direction:column;justify-content:center}

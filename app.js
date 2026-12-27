@@ -84,6 +84,7 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('Storage is full or blocked', e); } }
 };
+let muted = store.get('ww_muted', false) === true;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const clock = { now: () => performance.now() };
 const GUEST = 'PLAYER';   // shared default name: never treated as one person
@@ -104,6 +105,7 @@ const TIPS = {
 /* ---------- audio ---------- */
 let actx = null;
 function beep(f, d = .06) {
+  if (muted) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain();
@@ -125,15 +127,77 @@ cv.addEventListener('mousemove', e => {
   }
 });
 cv.addEventListener('mousedown', e => { if (cur && cur.down && e.button === 0) cur.down(mouse.x, mouse.y); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') toMenu(); });
+document.addEventListener('keydown', e => {
+  if (attractActive) { e.preventDefault(); toMenu(); return; }
+  menuActivity();
+  if (e.key.toLowerCase() === 'f' && !e.target.matches('input, textarea, [contenteditable="true"]')) {
+    e.preventDefault(); toggleFullscreen();
+  }
+  if (e.key === 'Escape') toMenu();
+});
+document.addEventListener('pointerdown', e => {
+  if (attractActive) { e.preventDefault(); e.stopPropagation(); toMenu(); return; }
+  menuActivity();
+}, true);
+document.addEventListener('mousemove', menuActivity);
 
 /* ---------- runner ---------- */
 let cur = null, last = 0;
 function loop(ts) {
   const dt = Math.min(.05, (ts - last) / 1000); last = ts;
-  drawSky(cur && cur.key || 'flick', ts);
-  if (cur) { cur.update && cur.update(dt); cur && cur.draw && cur.draw(); drawFx(dt); hud(); drawRace(); drawStreak(); cursorDraw(); }
+  if (attractActive) drawAttract(ts);
+  else {
+    drawSky(cur && cur.key || 'flick', ts);
+    if (cur) { cur.update && cur.update(dt); cur && cur.draw && cur.draw(); drawFx(dt); hud(); drawRace(); drawStreak(); cursorDraw(); }
+    else if (!$('#menu').classList.contains('hidden') && ts - menuInputAt >= 30000) {
+      attractActive = true; attractStartedAt = ts;
+      attractScores = store.get('ww_board', []).slice(0, 3);
+      $('#menu').classList.add('hidden');
+      drawAttract(ts);
+    }
+  }
   requestAnimationFrame(loop);
+}
+let attractActive = false, menuInputAt = performance.now(), attractStartedAt = 0, attractScores = [];
+function demoCursor(x, y) {
+  ctx.strokeStyle = '#ffd08a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 20, y); ctx.lineTo(x - 9, y); ctx.moveTo(x + 9, y); ctx.lineTo(x + 20, y);
+  ctx.moveTo(x, y - 20); ctx.lineTo(x, y - 9); ctx.moveTo(x, y + 9); ctx.lineTo(x, y + 20); ctx.stroke();
+}
+function drawAttract(now) {
+  const keys = ['flick', 'track', 'react', 'switch'], names = ['FLICK', 'TRACK', 'REACT', 'SWITCH'];
+  const elapsed = Math.max(0, now - attractStartedAt), section = Math.floor(elapsed / 6000) % keys.length;
+  const phase = stillMotion() ? .5 : (elapsed % 6000) / 6000, key = keys[section];
+  drawSky(key, now);
+  if (key === 'flick') {
+    const step = Math.floor(phase * 3), x = 170 + step * 275 + Math.sin(phase * Math.PI * 6) * 40, y = 300 + Math.cos(phase * Math.PI * 4) * 80;
+    drawTarget({ x, y, r: 28 }); demoCursor(x - 55, y + 35);
+  } else if (key === 'track') {
+    const x = W / 2 + Math.sin(phase * Math.PI * 2) * 250, y = 325 + Math.cos(phase * Math.PI * 4) * 95;
+    drawTarget({ x, y, r: 36 }); demoCursor(x - 18, y + 12);
+  } else if (key === 'react') {
+    ctx.fillStyle = phase > .48 ? 'rgba(17,132,72,.72)' : 'rgba(117,28,48,.72)'; ctx.fillRect(0, 0, W, H);
+    demoCursor(W / 2 + 95, H / 2 + 35);
+  } else {
+    const points = [{ x: 250, y: 310 }, { x: 480, y: 220 }, { x: 710, y: 335 }], active = Math.floor(phase * 3) % 3;
+    points.forEach((p, i) => drawTarget(p, String(i + 1), i < active));
+    demoCursor(points[active].x - 34, points[active].y + 28);
+  }
+  plate(18, 18, 460, 92, 12);
+  ctx.fillStyle = '#ffd08a'; ctx.font = '800 15px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('COACH BOT DEMO', 38, 46);
+  ctx.fillStyle = '#f4f4ed'; ctx.font = '800 28px Segoe UI'; ctx.fillText(names[section], 38, 82);
+  plate(W - 235, 18, 217, 132, 12);
+  ctx.fillStyle = '#ffd08a'; ctx.font = '800 14px Segoe UI'; ctx.fillText('TOP SCORES', W - 215, 44);
+  ctx.fillStyle = '#f4f4ed'; ctx.font = '600 14px Segoe UI';
+  for (let i = 0; i < 3; i++) {
+    const entry = attractScores[i];
+    ctx.fillText(entry ? `${i + 1}. ${String(entry.name).slice(0, 12)}  ${entry.score}` : `${i + 1}. —`, W - 215, 72 + i * 22);
+  }
+  plate(W / 2 - 170, H - 82, 340, 54, 14);
+  ctx.fillStyle = '#fff0d2'; ctx.font = '800 24px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('CLICK TO PLAY', W / 2, H - 47); ctx.textAlign = 'left';
 }
 /* hit feedback: expanding ring (hit) or red cross (miss) */
 const fx = [];
@@ -474,9 +538,17 @@ function drawRadar() {
 }
 
 /* ---------- leaderboard ---------- */
+let boardRange = 'today';
+function localDateKey(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
 function renderBoard(el, limit = 10) {
-  const b = store.get('ww_board', []).slice(0, limit);
+  const today = localDateKey(new Date());
+  const b = store.get('ww_board', []).filter(e => boardRange !== 'today' || localDateKey(e.date) === today).slice(0, limit);
   el.innerHTML = b.length ? b.map(e => `<li><span>${esc(e.name)}</span><b>${e.score}</b></li>`).join('') : '<li><span>No scores yet</span><b>-</b></li>';
+  document.querySelectorAll('.board-filter button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.range === boardRange)));
 }
 function saveScore() {
   const board = store.get('ww_board', []); board.push({ name: session.name, score: session.score, date: session.date });
@@ -556,13 +628,36 @@ function showSens(costs) {
 function hideAll() { ['menu', 'results', 'sensres'].forEach(id => $('#' + id).classList.add('hidden')); }
 let idle = null;
 function armIdle() { clearTimeout(idle); idle = setTimeout(toMenu, 45000); }
-document.addEventListener('mousemove', () => { if (idle) armIdle(); });
+function menuActivity() {
+  if (attractActive) { toMenu(); return; }
+  if (!$('#menu').classList.contains('hidden')) menuInputAt = performance.now();
+  if (idle) armIdle();
+}
 function toMenu() {
   clearTimeout(idle); idle = null;
   if (document.pointerLockElement) document.exitPointerLock();
   sensRun = null; sensPending = false; cur = null; mouse.gain = 1; mouse.locked = false; session = null;
+  attractActive = false; menuInputAt = performance.now();
   $('#name').value = ''; foe = lastRun = null;
   hideAll(); $('#menu').classList.remove('hidden'); renderBoard($('#board')); renderFoes();
+}
+
+function updateMuteButton() {
+  const button = $('#btnMute');
+  button.textContent = muted ? 'Sound: Off' : 'Sound: On';
+  button.setAttribute('aria-pressed', String(muted));
+}
+function updateFullscreenButton() {
+  const button = $('#btnFullscreen');
+  const active = document.fullscreenElement === $('#stage');
+  button.textContent = active ? 'Exit full screen (F)' : 'Full screen (F)';
+  button.setAttribute('aria-pressed', String(active));
+}
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('#stage').requestFullscreen();
+  } catch (e) { /* Fullscreen is optional. */ }
 }
 
 $('#btnStart').onclick = () => startSession();
@@ -577,6 +672,12 @@ $('#btnSensBack').onclick = toMenu;
 $('#btnCsv').onclick = exportCsv;
 $('#btnClear').onclick = () => { if (confirm('Clear the leaderboard? Session history is kept.')) { store.set('ww_board', []); bc && bc.postMessage('update'); renderBoard($('#board')); } };
 $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') startSession(); });
+$('#btnMute').onclick = () => { muted = !muted; store.set('ww_muted', muted); updateMuteButton(); };
+$('#btnFullscreen').onclick = toggleFullscreen;
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+document.querySelectorAll('.board-filter button').forEach(button => {
+  button.onclick = () => { boardRange = button.dataset.range; renderBoard($('#board')); };
+});
 window.addEventListener('storage', () => renderBoard($('#board')));
-renderBoard($('#board')); renderFoes();
+renderBoard($('#board')); renderFoes(); updateMuteButton(); updateFullscreenButton();
 requestAnimationFrame(loop);

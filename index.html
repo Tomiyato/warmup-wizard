@@ -15,6 +15,10 @@
 <main class="layout">
   <div class="stage" id="stage">
     <canvas id="game" width="960" height="560"></canvas>
+    <div class="game-tools" aria-label="Game settings">
+      <button id="btnMute" type="button" class="tool" aria-pressed="false">Sound: On</button>
+      <button id="btnFullscreen" type="button" class="tool" aria-pressed="false">Full screen (F)</button>
+    </div>
 
     <section id="menu" class="panel">
       <div class="eyebrow">FLIGHT DECK <span>·</span> ALTITUDE 01 / 04</div>
@@ -68,6 +72,10 @@
 
   <aside class="side">
     <h3>Top 10</h3>
+    <div class="board-filter" aria-label="Leaderboard date range">
+      <button type="button" data-range="today" aria-pressed="true">Today</button>
+      <button type="button" data-range="all" aria-pressed="false">All time</button>
+    </div>
     <ol id="board" class="board"></ol>
     <div class="row col">
       <button id="btnCsv">Export sessions (CSV)</button>
