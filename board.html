@@ -15,10 +15,11 @@
   <button type="button" data-range="all" aria-pressed="false">All time</button>
 </div>
 <ol id="board" class="board bigboard"></ol>
+<script src="scoring.js"></script>
 <script>
 // Live board for a second monitor. Open in the SAME browser as the game:
 // scores arrive through localStorage + BroadcastChannel, no internet needed.
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const { escapeHtml } = window.WarmupScoring;
 let range = 'today';
 function localDateKey(value) {
   const date = new Date(value);
@@ -31,7 +32,7 @@ function render() {
   b = b.filter(e => range !== 'today' || localDateKey(e.date) === today);
   b = b.slice(0, 10);
   document.getElementById('board').innerHTML = b.length
-    ? b.map(e => `<li><span>${esc(e.name)}</span><b>${e.score}</b></li>`).join('')
+    ? b.map(e => `<li><span>${escapeHtml(e.name)}</span><b>${e.score}</b></li>`).join('')
     : '<li><span>No scores yet. Be the first!</span><b>-</b></li>';
   document.querySelectorAll('.board-filter button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.range === range)));
 }

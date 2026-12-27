@@ -26,6 +26,9 @@ python -m http.server 8080
 
 Open `http://localhost:8080`. For the booth board, open `board.html` in a second window of the **same browser**.
 
+## Tests
+Run the scoring tests with `node --test` from the project root. They use only Node.js built-ins; the shared WebStorm run configuration is `.run/Scoring tests.run.xml`.
+
 ## Tech
 Vanilla JavaScript + Canvas, no dependencies, no build step. All art is drawn in code (no third-party or Riot assets).
 

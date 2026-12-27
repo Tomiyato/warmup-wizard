@@ -1,10 +1,9 @@
 'use strict';
 /* Warm-Up Wizard — vanilla JS, no build step, fully offline. */
 const $ = s => document.querySelector(s);
+const { clamp, lin, avg, computeAxes, rankOf, ghostAt, raceResult, cleanName, escapeHtml } = window.WarmupScoring;
 const cv = $('#game'), ctx = cv.getContext('2d');
 const W = 960, H = 560;
-const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
-const lin = (v, best, worst) => clamp((worst - v) / (worst - best) * 100);
 const rand = (a, b) => a + Math.random() * (b - a);
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const stillMotion = () => motionPreference.matches;
@@ -79,13 +78,11 @@ function drawSky(key, now) {
     ctx.drawImage(layer.canvas, W - offset, 0);
   });
 }
-const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('Storage is full or blocked', e); } }
 };
 let muted = store.get('ww_muted', false) === true;
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const clock = { now: () => performance.now() };
 const GUEST = 'PLAYER';   // shared default name: never treated as one person
 const VERSION = 3;        // bump when difficulty or scoring changes, so old runs are not compared
@@ -232,9 +229,6 @@ function drawFx(dt) {
     ctx.globalAlpha = 1;
   }
 }
-const RANKS = [[900, 'Cloud Nine'], [750, 'Match Ready'], [550, 'Warmed Up'], [350, 'Getting There'], [0, 'Cold Hands']];
-const rankOf = s => RANKS.find(r => s >= r[0])[1];
-
 /* streak: feedback only, it does not change the score */
 const streak = { n: 0, best: 0 };
 function hit(x, y) { streak.n++; streak.best = Math.max(streak.best, streak.n); beep(520 + Math.min(streak.n, 14) * 40); pop(x, y, true); }
@@ -253,7 +247,6 @@ const COACH = { label: 'COACH BOT', flick: every(.75, 20), track: Array.from({ l
 /* Opponents: 'me' = your best run, 'top' = best run on this machine, 'bot' = fixed pace.
    lastRun lets guests, who have no saved identity, replay against themselves. */
 let foe = null, lastRun = null;
-const cleanName = () => $('#name').value.replace(/[^\p{L}\p{N} _-]/gu, '').trim().toUpperCase().slice(0, 12) || GUEST;
 function foes(name) {
   const runs = store.get('ww_sessions', []).filter(s => s.v === VERSION && s.ghost);
   const best = a => a.reduce((m, s) => !m || s.score > m.score ? s : m, null);
@@ -267,7 +260,7 @@ function foes(name) {
 /* the chosen opponent if there is one, otherwise the most personal available */
 function pickGhost(name, want) { const f = foes(name); return f[want] || f.me || f.top || f.bot; }
 function renderFoes() {
-  const f = foes(cleanName()), on = f[foe] ? foe : f.me ? 'me' : f.top ? 'top' : 'bot';
+  const f = foes(cleanName($('#name').value)), on = f[foe] ? foe : f.me ? 'me' : f.top ? 'top' : 'bot';
   document.querySelectorAll('#foes button').forEach(b => {
     const k = b.dataset.foe, g = f[k];
     b.disabled = !g; b.setAttribute('aria-pressed', k === on);
@@ -277,16 +270,6 @@ function renderFoes() {
 function toGhost(res) {
   const t = a => a.map(h => +h.t.toFixed(2));
   return { flick: t(res.flick.hits), track: res.track.log, react: res.react.rts.map(Math.round), switch: t(res.switch.hits) };
-}
-function ghostAt(g, key, t) {
-  if (key === 'track') return g.track[Math.min(Math.floor(t / .25), g.track.length - 1)] || 0;
-  return g[key].filter(x => x <= t).length;
-}
-/* 1 = you won the round, -1 = ghost won, 0 = tie */
-function raceResult(g, key, res) {
-  if (key === 'react') return Math.sign(Math.round(avg(g.react)) - Math.round(avg(res.rts)));
-  if (key === 'track') return Math.sign(+(res.frac * 15 - g.track[g.track.length - 1]).toFixed(1));
-  return Math.sign(res.hits.length - g[key].length);
 }
 function drawRace() {
   if (!cur || !cur.you || !session) return;
@@ -454,7 +437,7 @@ function mkSwitch() {
 
 /* ---------- session ---------- */
 let session = null;
-function startSession(name = cleanName(), want = foe) {
+function startSession(name = cleanName($('#name').value), want = foe) {
   clearTimeout(idle); idle = null;   // a replay must not be cut off by the results-screen timer
   session = { name, res: {}, date: new Date().toISOString(), ghost: pickGhost(name, want), race: [] };
   streak.n = streak.best = 0; fx.length = 0;
@@ -477,26 +460,6 @@ function startSession(name = cleanName(), want = foe) {
   let c = 3;
   const cd = { key: 'flick', t: 0, draw() { plate(W / 2 - 250, H / 2 - 70, 500, 140, 18); center(String(c), `${name} vs ${session.ghost.label}`); }, update(dt) { cd.t += dt; if (cd.t >= 1) { cd.t = 0; if (--c === 0) next(); } } };
   cur = cd;
-}
-function computeAxes(res) {
-  const f = res.flick, s = res.switch;
-  const frt = avg(f.hits.map(h => h.rt * 1000)) ?? 1300;
-  const att = f.hits.length + f.miss;
-  const acc = f.hits.length / Math.max(1, att);
-  const err = avg(f.hits.map(h => h.err)) ?? 1;
-  const srt = avg(s.hits.map(h => h.rt * 1000)) ?? 1500;
-  const half = a => { const x = a.filter(h => h.t < 10).map(h => h.rt), y = a.filter(h => h.t >= 10).map(h => h.rt); return [avg(x), avg(y)]; };
-  // Switch only: its difficulty is constant, while Flick speeds up over time
-  const [a1, a2] = half(s.hits);
-  const ratio = (a1 && a2 && s.hits.length >= 6) ? a1 / a2 : .6;   // too few hits to judge stamina
-  return {
-    flick: lin(frt, 400, 1100),
-    precision: clamp(acc * 100 * (1 - .4 * err)),
-    tracking: clamp((res.track.frac - .15) / .65 * 100),
-    reaction: lin(avg(res.react.rts), 200, 500),
-    switching: clamp(lin(srt, 450, 1200) - s.miss * 3),
-    stamina: clamp((ratio - .7) / .4 * 100)   // a steady pace gives 75
-  };
 }
 function finishSession() {
   cur = null;
@@ -564,7 +527,7 @@ function localDateKey(value) {
 function renderBoard(el, limit = 10) {
   const today = localDateKey(new Date());
   const b = store.get('ww_board', []).filter(e => boardRange !== 'today' || localDateKey(e.date) === today).slice(0, limit);
-  el.innerHTML = b.length ? b.map(e => `<li><span>${esc(e.name)}</span><b>${e.score}</b></li>`).join('') : '<li><span>No scores yet</span><b>-</b></li>';
+  el.innerHTML = b.length ? b.map(e => `<li><span>${escapeHtml(e.name)}</span><b>${e.score}</b></li>`).join('') : '<li><span>No scores yet</span><b>-</b></li>';
   document.querySelectorAll('.board-filter button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.range === boardRange)));
 }
 function saveScore() {
