@@ -60,8 +60,13 @@ body.board-page{display:flex;flex-direction:column;align-items:center}
 .board-page .top{width:100%;justify-content:center}
 .bigboard{width:min(900px,92vw);margin:34px 0;font-size:30px;padding:24px 34px;border:1px solid rgba(174,217,236,.3);border-radius:18px;background:linear-gradient(155deg,rgba(30,58,87,.92),rgba(12,30,51,.92));box-shadow:0 24px 70px rgba(0,0,0,.24)}
 .bigboard li{padding:10px 2px;font-size:30px}
-#stage:fullscreen{width:min(100vw,171.4286vh);height:min(100vh,58.3333vw);min-height:0;max-width:100vw;aspect-ratio:12/7;border:0;border-radius:0}
-#stage:fullscreen #game{width:100%;height:100%}
+/* settings belong to the menu: during a round they would cover the timer */
+.stage:has(#menu.hidden) .game-tools{display:none}
+/* browsers force a fullscreen element to fill the screen, so fit the content instead */
+#stage:fullscreen{display:grid;place-items:center;border:0;border-radius:0;background:var(--panel)}
+#stage:fullscreen #game{width:min(100vw,calc(100vh * 12 / 7));height:auto}
+#stage:fullscreen .panel{inset:auto;width:960px;max-width:100vw;min-height:560px;border-radius:18px}
+@media (min-width:1700px) and (min-height:950px){#stage:fullscreen .panel{zoom:1.6}}
 body.board-page>.board-filter{margin-top:20px}
 /* Result screens replace the canvas and retain its height to stay inside the booth display. */
 #results,#sensres{position:static;overflow:visible}

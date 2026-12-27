@@ -88,7 +88,7 @@ let muted = store.get('ww_muted', false) === true;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const clock = { now: () => performance.now() };
 const GUEST = 'PLAYER';   // shared default name: never treated as one person
-const VERSION = 2;        // bump when difficulty or scoring changes, so old runs are not compared
+const VERSION = 3;        // bump when difficulty or scoring changes, so old runs are not compared
 const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('ww') : null;
 
 const AX = [['flick', 'Flick speed'], ['precision', 'Precision'], ['tracking', 'Tracking'],
@@ -130,7 +130,8 @@ cv.addEventListener('mousedown', e => { if (cur && cur.down && e.button === 0) c
 document.addEventListener('keydown', e => {
   if (attractActive) { e.preventDefault(); toMenu(); return; }
   menuActivity();
-  if (e.key.toLowerCase() === 'f' && !e.target.matches('input, textarea, [contenteditable="true"]')) {
+  // e.code: the F key also works with non-Latin keyboard layouts; leave Ctrl+F to the browser
+  if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input, textarea, [contenteditable="true"]')) {
     e.preventDefault(); toggleFullscreen();
   }
   if (e.key === 'Escape') toMenu();
@@ -165,26 +166,41 @@ function demoCursor(x, y) {
   ctx.beginPath(); ctx.moveTo(x - 20, y); ctx.lineTo(x - 9, y); ctx.moveTo(x + 9, y); ctx.lineTo(x + 20, y);
   ctx.moveTo(x, y - 20); ctx.lineTo(x, y - 9); ctx.moveTo(x, y + 9); ctx.lineTo(x, y + 20); ctx.stroke();
 }
+const DEMO_FLICK = [[250, 220], [700, 260], [420, 400], [820, 380], [180, 340], [560, 210]];
+const DEMO_SWITCH = [[250, 330], [480, 220], [740, 350], [800, 220], [520, 400], [200, 230]];
+/* Coach Bot's cursor: glide to target i, hit it, move on. Returns the index of the current target. */
+function demoChase(points, t, step) {
+  const i = Math.min(Math.floor(t / step), points.length - 1), into = t - i * step;
+  const [x0, y0] = points[i - 1] || [W / 2, H / 2], [x1, y1] = points[i];
+  const p = clamp(into / (step * .8), 0, 1), k = p * p * (3 - 2 * p);
+  const age = into / .35;
+  if (i && age < 1) {
+    ctx.globalAlpha = 1 - age; ctx.strokeStyle = '#3ddc97'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x0, y0, 20 + age * 34, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  return { i, cursor: () => demoCursor(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k) };
+}
 function drawAttract(now) {
   const keys = ['flick', 'track', 'react', 'switch'], names = ['FLICK', 'TRACK', 'REACT', 'SWITCH'];
   const elapsed = Math.max(0, now - attractStartedAt), section = Math.floor(elapsed / 6000) % keys.length;
-  const phase = stillMotion() ? .5 : (elapsed % 6000) / 6000, key = keys[section];
+  const t = stillMotion() ? 2.9 : (elapsed % 6000) / 1000, key = keys[section];
   drawSky(key, now);
   if (key === 'flick') {
-    const step = Math.floor(phase * 3), x = 170 + step * 275 + Math.sin(phase * Math.PI * 6) * 40, y = 300 + Math.cos(phase * Math.PI * 4) * 80;
-    drawTarget({ x, y, r: 28 }); demoCursor(x - 55, y + 35);
+    const c = demoChase(DEMO_FLICK, t, 1), [x, y] = DEMO_FLICK[c.i];
+    drawTarget({ x, y, r: 28 }); c.cursor();
   } else if (key === 'track') {
-    const x = W / 2 + Math.sin(phase * Math.PI * 2) * 250, y = 325 + Math.cos(phase * Math.PI * 4) * 95;
-    drawTarget({ x, y, r: 36 }); demoCursor(x - 18, y + 12);
+    const at = u => [W / 2 + Math.sin(u * Math.PI / 3) * 280, 300 + Math.cos(u * Math.PI / 1.5) * 90];
+    const [x, y] = at(t), [cx, cy] = at(t - .06);
+    drawTarget({ x, y, r: 36 }); demoCursor(cx, cy);
   } else if (key === 'react') {
-    ctx.fillStyle = phase > .48 ? 'rgba(17,132,72,.72)' : 'rgba(117,28,48,.72)'; ctx.fillRect(0, 0, W, H);
-    demoCursor(W / 2 + 95, H / 2 + 35);
+    const go = 2.6, done = go + .31;
+    ctx.fillStyle = t < go ? 'rgba(117,28,48,.88)' : t < done ? 'rgba(17,132,72,.88)' : 'rgba(8,18,34,.68)'; ctx.fillRect(0, 0, W, H);
+    if (t < go) center('WAIT...', null, '#fff0f2'); else if (t < done) center('CLICK!', null, '#e3ffec'); else center('310 ms', null, '#3ddc97');
   } else {
-    const points = [{ x: 250, y: 310 }, { x: 480, y: 220 }, { x: 710, y: 335 }], active = Math.floor(phase * 3) % 3;
-    points.forEach((p, i) => drawTarget(p, String(i + 1), i < active));
-    demoCursor(points[active].x - 34, points[active].y + 28);
+    const c = demoChase(DEMO_SWITCH, t, 1), from = c.i < 3 ? 0 : 3;
+    DEMO_SWITCH.slice(from, from + 3).forEach(([x, y], n) => drawTarget({ x, y, r: 26 }, String(n + 1), n < c.i - from)); c.cursor();
   }
-  plate(18, 18, 460, 92, 12);
+  plate(18, 18, 230, 82, 12);
   ctx.fillStyle = '#ffd08a'; ctx.font = '800 15px Segoe UI'; ctx.textAlign = 'left';
   ctx.fillText('COACH BOT DEMO', 38, 46);
   ctx.fillStyle = '#f4f4ed'; ctx.font = '800 28px Segoe UI'; ctx.fillText(names[section], 38, 82);
@@ -193,7 +209,8 @@ function drawAttract(now) {
   ctx.fillStyle = '#f4f4ed'; ctx.font = '600 14px Segoe UI';
   for (let i = 0; i < 3; i++) {
     const entry = attractScores[i];
-    ctx.fillText(entry ? `${i + 1}. ${String(entry.name).slice(0, 12)}  ${entry.score}` : `${i + 1}. —`, W - 215, 72 + i * 22);
+    ctx.fillText(entry ? `${i + 1}. ${entry.name}` : `${i + 1}. -`, W - 215, 72 + i * 22, 135);
+    if (entry) { ctx.textAlign = 'right'; ctx.fillText(entry.score, W - 36, 72 + i * 22); ctx.textAlign = 'left'; }
   }
   plate(W / 2 - 170, H - 82, 340, 54, 14);
   ctx.fillStyle = '#fff0d2'; ctx.font = '800 24px Segoe UI'; ctx.textAlign = 'center';
@@ -473,12 +490,12 @@ function computeAxes(res) {
   const [a1, a2] = half(s.hits);
   const ratio = (a1 && a2 && s.hits.length >= 6) ? a1 / a2 : .6;   // too few hits to judge stamina
   return {
-    flick: lin(frt, 380, 900),
+    flick: lin(frt, 400, 1100),
     precision: clamp(acc * 100 * (1 - .4 * err)),
     tracking: clamp((res.track.frac - .15) / .65 * 100),
     reaction: lin(avg(res.react.rts), 200, 500),
     switching: clamp(lin(srt, 450, 1200) - s.miss * 3),
-    stamina: clamp((ratio - .6) / .4 * 100)
+    stamina: clamp((ratio - .7) / .4 * 100)   // a steady pace gives 75
   };
 }
 function finishSession() {
@@ -552,7 +569,7 @@ function renderBoard(el, limit = 10) {
 }
 function saveScore() {
   const board = store.get('ww_board', []); board.push({ name: session.name, score: session.score, date: session.date });
-  board.sort((a, b) => b.score - a.score); store.set('ww_board', board.slice(0, 50));
+  board.sort((a, b) => b.score - a.score); store.set('ww_board', board.slice(0, 500));
   bc && bc.postMessage('update');
   renderBoard($('#board')); $('#btnSave').disabled = true;
 }
@@ -628,7 +645,8 @@ function showSens(costs) {
 function hideAll() { ['menu', 'results', 'sensres'].forEach(id => $('#' + id).classList.add('hidden')); }
 let idle = null;
 function armIdle() { clearTimeout(idle); idle = setTimeout(toMenu, 45000); }
-function menuActivity() {
+function menuActivity(e) {
+  if (e && e.type === 'mousemove' && !e.movementX && !e.movementY) return;   // layout changes can fire a move without real motion
   if (attractActive) { toMenu(); return; }
   if (!$('#menu').classList.contains('hidden')) menuInputAt = performance.now();
   if (idle) armIdle();
