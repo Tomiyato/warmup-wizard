@@ -24,7 +24,7 @@
       flick: lin(frt, 400, 1100),
       precision: clamp(acc * 100 * (1 - .4 * err)),
       tracking: clamp((res.track.frac - .15) / .65 * 100),
-      reaction: lin(avg(res.react.rts), 200, 500),
+      reaction: lin(avg(res.react.rts) ?? 600, 200, 500),
       switching: clamp(lin(srt, 450, 1200) - s.miss * 3),
       stamina: clamp((ratio - .7) / .4 * 100)   // a steady pace gives 75
     };

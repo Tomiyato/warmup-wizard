@@ -36,6 +36,7 @@ Vanilla JavaScript + Canvas, no dependencies, no build step. All art is drawn in
 - **WebStorm** is the project IDE (`.idea` is included).
 - **Junie in JetBrains Air** made the sky redesign: backgrounds, targets, transitions, menu, results and booth board. The brief is in `.junie/tasks/01-sky-restyle.md`, the result is commit `8ebf714`.
 - **Junie** also added booth mode: demo, full screen, daily leaderboard and mute. Brief: `.junie/tasks/02-booth-mode.md`, result: commit `84fcd0e`.
+- **Junie** moved the scoring into `scoring.js` and wrote its tests. Brief: `.junie/tasks/03-tests.md`, result: commit `ca03fc9`.
 - The first prototype and the reviews were done with Claude Code.
 
 ## License

@@ -20,6 +20,7 @@ test('rank thresholds select the established rank', () => {
   assert.equal(rankOf(900), 'Cloud Nine');
   assert.equal(rankOf(899), 'Match Ready');
   assert.equal(rankOf(750), 'Match Ready');
+  assert.equal(rankOf(749), 'Warmed Up');
   assert.equal(rankOf(550), 'Warmed Up');
   assert.equal(rankOf(350), 'Getting There');
   assert.equal(rankOf(0), 'Cold Hands');
@@ -40,24 +41,38 @@ test('a perfect run produces the expected skill profile', () => {
   for (const [axis, value] of Object.entries(expected)) assert.ok(Math.abs(axes[axis] - value) < 1e-10, `${axis}: ${axes[axis]}`);
 });
 
-test('an idle run currently awards 100 reaction with no samples', () => {
+test('an idle run scores zero everywhere', () => {
   const axes = computeAxes({
     flick: { hits: [], miss: 0 },
     track: { frac: 0 },
     react: { rts: [] },
     switch: { hits: [], miss: 0 }
   });
-  assert.deepEqual(axes, { flick: 0, precision: 0, tracking: 0, reaction: 100, switching: 0, stamina: 0 });
+  assert.deepEqual(axes, { flick: 0, precision: 0, tracking: 0, reaction: 0, switching: 0, stamina: 0 });
 });
 
-test('fewer than six switch hits currently award zero stamina', () => {
+test('an ordinary run lands mid-scale on every axis', () => {
+  const axes = computeAxes({
+    flick: { hits: Array.from({ length: 6 }, () => ({ rt: .75, err: .5 })), miss: 2 },
+    track: { frac: .475 },
+    react: { rts: [340, 345, 350, 355, 360] },
+    switch: { hits: [
+      { t: 2, rt: .8 }, { t: 5, rt: .8 }, { t: 9, rt: .8 },
+      { t: 11, rt: .85 }, { t: 15, rt: .85 }, { t: 19, rt: .85 }
+    ], miss: 2 }
+  });
+  const expected = { flick: 50, precision: 60, tracking: 50, reaction: 50, switching: 44, stamina: (.8 / .85 - .7) / .4 * 100 };
+  for (const [axis, value] of Object.entries(expected)) assert.ok(Math.abs(axes[axis] - value) < 1e-9, `${axis}: ${axes[axis]}`);
+});
+
+test('fewer than six switch hits award zero stamina, even at a steady pace', () => {
   const axes = computeAxes({
     flick: { hits: [], miss: 0 },
     track: { frac: 0 },
     react: { rts: [] },
     switch: { hits: [
       { t: 1, rt: .4 }, { t: 5, rt: .4 }, { t: 8, rt: .4 },
-      { t: 11, rt: .8 }, { t: 18, rt: .8 }
+      { t: 11, rt: .4 }, { t: 18, rt: .4 }
     ], miss: 0 }
   });
   assert.equal(axes.stamina, 0);
@@ -114,5 +129,6 @@ test('player names retain Cyrillic letters and sanitize markup characters', () =
 });
 
 test('HTML escaping encodes markup and quote characters while preserving Cyrillic', () => {
+  assert.equal(escapeHtml("it's"), 'it&#39;s');
   assert.equal(escapeHtml('<b>Иван & "Pro"</b>'), '&#60;b&#62;Иван &#38; &#34;Pro&#34;&#60;/b&#62;');
 });
